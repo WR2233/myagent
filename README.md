@@ -45,7 +45,19 @@ Infrastructure → Supabase, External APIs
 - PostgreSQL (Supabase推奨)
 - Node.js 18+ (フロントエンド用)
 
-### バックエンド初期化
+### 1. データベース初期化（Supabase）
+
+詳細は **[SETUP_DB.md](./SETUP_DB.md)** を参照。
+
+```bash
+# Supabase Dashboard または CLI で migration 実行
+supabase db push  # migrations/001_create_expenses_table.sql
+
+# サンプルデータ投入
+psql $DATABASE_URL < backend/scripts/seed.sql
+```
+
+### 2. バックエンド初期化
 
 ```bash
 cd backend
