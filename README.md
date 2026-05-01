@@ -1,20 +1,50 @@
 # Kakeibo — Go + TypeScript Clean Architecture + TDD
 
-ビジネスロジックと外部依存を疎結合にしたクリーンアーキテクチャ、テスト駆動開発（TDD）を徹底した家計簿アプリケーション。将来的にLLM統合もスムーズ。
+ビジネスロジックと外部依存を疎結合にしたクリーンアーキテクチャ、テスト駆動開発（TDD）を徹底した家計簿アプリケーション。モノレポ構成で Go バックエンド と Next.js フロントエンドを統合。将来的にLLM統合もスムーズ。
+
+## 🚀 クイックスタート
+
+```bash
+# ローカル開発（Docker なし）
+make dev                          # Backend + Frontend 並列起動
+
+# または
+make dev-backend                  # Terminal 1: http://localhost:8080
+make dev-frontend                 # Terminal 2: http://localhost:3000
+
+# Docker Compose
+make docker-up                    # Full stack local (http://localhost:3000)
+make docker-down
+```
+
+ブラウザ: http://localhost:3000 → フォーム入力 → リスト更新 ✓
+
+詳細は **[MONOREPO.md](./MONOREPO.md)** を参照。
 
 ## プロジェクト構成
 
 ```
-backend/              # Go バックエンド
-├── cmd/server/      # エントリポイント
-├── internal/        # ビジネスロジック
-│   ├── domain/      # ドメイン層（エンティティ、ポート）
-│   ├── usecase/     # ユースケース層
-│   └── infrastructure/  # インフラ層（DB、API）
-├── pkg/             # ユーティリティ
-└── mocks/           # テスト用モック
-
-frontend/            # TypeScript フロントエンド（Next.js）
+root/
+├── Makefile                 # Root orchestration (make dev, make docker-up)
+├── docker-compose.yml       # Local dev: backend + frontend
+│
+├── backend/                 # Go Clean Architecture + TDD
+│   ├── cmd/server/          # DI Composition Root
+│   ├── internal/
+│   │   ├── domain/          # Entities, Value Objects, Ports
+│   │   ├── usecase/         # Business Logic (TDD)
+│   │   └── infrastructure/  # Supabase, InMemory adapters
+│   ├── pkg/                 # Utilities (Clock abstraction)
+│   └── Dockerfile
+│
+└── frontend/                # Next.js 14 + TypeScript + Tailwind
+    ├── src/
+    │   ├── types/           # Expense, CreateExpensePayload
+    │   ├── lib/api/         # Typed fetch wrapper, API functions
+    │   ├── hooks/           # useExpenses, useCreateExpense
+    │   ├── components/      # ExpenseForm, ExpenseList, ExpenseItem
+    │   └── app/             # Next.js App Router
+    └── Dockerfile
 ```
 
 ## アーキテクチャ
@@ -74,20 +104,20 @@ export DATABASE_URL="postgresql://user:password@host:port/database"
 go run ./cmd/server
 ```
 
-### テスト実行
+### テスト & ビルド
 
 ```bash
-# ユニットテスト（DB不要）
-make test-unit
-
-# 統合テスト（インメモリDB使用）
-make test-integration
-
-# すべてのテスト
+# すべてのテスト（Backend + Frontend）
 make test
 
-# ビルド
+# Production ビルド
 make build
+
+# TypeScript 型チェック
+cd frontend && npx tsc --noEmit
+
+# Lint
+make lint
 ```
 
 ## TDD ワークフロー
